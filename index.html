@@ -3,60 +3,67 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>BRONX CLEANUP LEGEND - ブロンクス清掃伝説</title>
+<title>ストリートお掃除ヒーロー 〜90秒ブロンクス決戦〜</title>
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
   html, body {
     width: 100%; height: 100%; overflow: hidden;
     background: #14110f; color: #fff;
     font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", sans-serif;
-    touch-action: none;
   }
-  #gameCanvas { display: block; width: 100%; height: 100%; }
+  #gameCanvas { display: block; width: 100%; height: 100%; touch-action: none; }
 
-  /* 上部HUD (NY Subway / Bronx Style) */
+  /* 上部HUD */
   #hud {
     position: fixed; top: 0; left: 0; right: 0; z-index: 10;
     padding: max(10px, env(safe-area-inset-top)) 12px 8px;
-    background: linear-gradient(180deg, rgba(16,13,11,0.94) 0%, rgba(16,13,11,0) 100%);
+    background: linear-gradient(180deg, rgba(16,13,11,0.95) 0%, rgba(16,13,11,0) 100%);
     pointer-events: none;
   }
-  .hud-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .hud-row { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
   .money-box {
-    background: rgba(24, 20, 18, 0.92); border: 2px solid #facc15;
-    border-radius: 10px; padding: 5px 12px; font-weight: 900; font-size: 18px; color: #facc15;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.5); letter-spacing: 0.5px;
+    background: rgba(24, 20, 18, 0.94); border: 2px solid #facc15;
+    border-radius: 10px; padding: 5px 10px; font-weight: 900; font-size: 18px; color: #facc15;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+  }
+  .timer-box {
+    background: rgba(24, 20, 18, 0.94); border: 2px solid #38bdf8;
+    border-radius: 10px; padding: 5px 12px; font-weight: 900; font-size: 19px; color: #38bdf8;
+    font-variant-numeric: tabular-nums;
+  }
+  .timer-box.urgent {
+    border-color: #ef4444; color: #ef4444; background: rgba(69, 10, 10, 0.92);
+    animation: pulse 0.35s infinite alternate;
   }
   .btn-rank {
     pointer-events: auto; background: linear-gradient(135deg, #ef4444, #f97316);
-    color: #fff; border: 1.5px solid #fde047; border-radius: 10px; padding: 7px 12px;
-    font-weight: 900; font-size: 13px; cursor: pointer; box-shadow: 0 4px 10px rgba(239,68,68,0.4);
+    color: #fff; border: 1.5px solid #fde047; border-radius: 10px; padding: 7px 10px;
+    font-weight: 900; font-size: 12px; cursor: pointer;
   }
   .btn-rank:active { transform: scale(0.95); }
 
-  .clean-bar-wrap { margin-top: 8px; }
+  .clean-bar-wrap { margin-top: 7px; }
   .clean-label {
     display: flex; justify-content: space-between; align-items: center;
-    font-size: 11px; font-weight: 800; color: #e2e8f0; margin-bottom: 4px;
+    font-size: 11px; font-weight: 900; color: #e2e8f0; margin-bottom: 3px;
   }
   .subway-badge {
     display: inline-flex; align-items: center; justify-content: center;
-    width: 18px; height: 18px; border-radius: 50%;
-    font-size: 11px; font-weight: 900; color: #fff; margin-right: 5px;
+    width: 17px; height: 17px; border-radius: 50%;
+    font-size: 10px; font-weight: 900; color: #fff; margin-right: 5px;
   }
-  .clean-track { width: 100%; height: 9px; background: rgba(255,255,255,0.16); border-radius: 99px; overflow: hidden; border: 1px solid rgba(255,255,255,0.15); }
+  .clean-track { width: 100%; height: 8px; background: rgba(255,255,255,0.16); border-radius: 99px; overflow: hidden; }
   #cleanFill { width: 0%; height: 100%; background: linear-gradient(90deg, #dc2626, #f59e0b, #22c55e, #06b6d4); transition: width 0.2s; }
 
   #feverBanner {
-    display: none; margin-top: 6px; text-align: center;
+    display: none; margin-top: 5px; text-align: center;
     background: linear-gradient(90deg, #db2777, #f59e0b, #2563eb);
-    color: #fff; font-weight: 900; font-size: 12px; padding: 5px; border-radius: 8px;
-    border: 1px solid #fde047; letter-spacing: 0.5px;
-    animation: pulse 0.45s infinite alternate;
+    color: #fff; font-weight: 900; font-size: 12px; padding: 4px; border-radius: 8px;
+    border: 1.5px solid #fde047; animation: pulse 0.4s infinite alternate;
   }
-  @keyframes pulse { from { transform: scale(0.98); } to { transform: scale(1.02); } }
+  @keyframes pulse { from { transform: scale(0.97); } to { transform: scale(1.03); } }
 
-  /* 下部コンパクトバー */
+  /* 下部バー */
   #bottomBar {
     position: fixed; bottom: 0; left: 0; right: 0; z-index: 10;
     padding: 8px 12px max(12px, env(safe-area-inset-bottom));
@@ -64,8 +71,12 @@
     pointer-events: none;
   }
   .equip-pill {
-    pointer-events: auto; background: rgba(24, 20, 18, 0.92); border: 1.5px solid #57534e;
-    border-radius: 12px; padding: 8px 12px; font-size: 12px; font-weight: 800; color: #f5f5f4;
+    pointer-events: auto; background: rgba(24, 20, 18, 0.94); border: 1.5px solid #57534e;
+    border-radius: 12px; padding: 8px 12px; font-size: 13px; font-weight: 900; color: #f5f5f4;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .action-tag {
+    background: #3b82f6; color: #fff; font-size: 10px; padding: 2px 6px; border-radius: 6px;
   }
   #btnOpenUpgrade {
     pointer-events: auto; position: relative;
@@ -86,43 +97,103 @@
   }
   @keyframes bounce { from { transform: translateY(0); } to { transform: translateY(-4px); } }
 
-  /* タイトルオーバーレイ */
-  #titleOverlay {
+  /* タイトル画面＆リザルト画面 */
+  .full-overlay {
     position: fixed; inset: 0; z-index: 50;
-    background: radial-gradient(circle at center, #291d18 0%, #0c0a09 100%);
+    background: radial-gradient(circle at center, #2c1e16 0%, #0c0a09 100%);
     display: flex; flex-direction: column; align-items: center; justify-content: center;
-    padding: 24px; text-align: center;
-  }
-  .subway-row { display: flex; gap: 8px; margin-bottom: 12px; }
-  .line-icon {
-    width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
-    font-weight: 900; font-size: 18px; color: #fff; box-shadow: 0 3px 10px rgba(0,0,0,0.5);
+    padding: 20px; text-align: center;
+    touch-action: manipulation;
   }
   .game-title {
-    font-size: 30px; font-weight: 900; letter-spacing: 1px; line-height: 1.2;
+    font-size: 30px; font-weight: 900; line-height: 1.2;
     background: linear-gradient(135deg, #fde047, #fb923c, #ef4444);
     -webkit-background-clip: text; -webkit-text-fill-color: transparent;
     margin-bottom: 10px;
   }
-  .game-sub { font-size: 13px; color: #d6d3d1; line-height: 1.6; margin-bottom: 22px; }
-  .name-input-wrap { width: 100%; max-width: 280px; margin-bottom: 16px; }
-  .name-input-wrap input {
-    width: 100%; padding: 12px; border-radius: 12px; border: 2px solid #facc15;
-    background: #1c1917; color: #fff; font-size: 16px; font-weight: 800; text-align: center;
+  .rule-badge {
+    background: #ef4444; color: #fff; font-size: 13px; font-weight: 900;
+    padding: 4px 12px; border-radius: 99px; border: 1.5px solid #fde047; margin-bottom: 10px;
   }
-  #btnStart {
-    width: 100%; max-width: 280px; padding: 16px; border-radius: 14px; border: 2px solid #fef08a;
+  .visual-guide {
+    width: 100%; max-width: 320px;
+    background: rgba(255,255,255,0.06); border: 1.5px solid rgba(250,204,21,0.35);
+    border-radius: 16px; padding: 10px; margin-bottom: 14px;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .vg-row {
+    display: flex; align-items: center; justify-content: space-around;
+    background: rgba(0,0,0,0.35); border-radius: 10px; padding: 7px 4px;
+    font-weight: 900; font-size: 13px;
+  }
+  .vg-step { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+  .vg-step span:first-child { font-size: 14px; font-weight: 900; color: #fff; }
+  .vg-step span:last-child { font-size: 10px; color: #fde047; }
+  .vg-arrow { color: #f97316; font-size: 13px; font-weight: 900; }
+
+  .vg-rule {
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 12px; font-weight: 900; padding: 5px 8px; border-radius: 8px;
+  }
+  .vg-bad { background: rgba(239,68,68,0.2); border: 1px solid #ef4444; color: #fca5a5; }
+  .vg-good { background: rgba(34,197,94,0.2); border: 1px solid #22c55e; color: #86efac; }
+
+  .name-box-card {
+    width: 100%; max-width: 320px; margin-bottom: 14px;
+    background: rgba(250, 204, 21, 0.12); border: 2px solid #facc15;
+    border-radius: 14px; padding: 10px 12px;
+    box-shadow: 0 0 18px rgba(250, 204, 21, 0.25);
+  }
+  .name-box-header {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 6px; font-size: 12px; font-weight: 900; color: #fde047;
+  }
+  .req-tag {
+    background: #ef4444; color: #fff; font-size: 10px; font-weight: 900;
+    padding: 2px 7px; border-radius: 6px; animation: pulse 0.6s infinite alternate;
+  }
+  .name-box-card input {
+    width: 100%; padding: 12px; border-radius: 10px; border: 2px solid #fde047;
+    background: #0c0a09; color: #fff; font-size: 17px; font-weight: 900; text-align: center;
+    outline: none;
+  }
+  .name-box-card input::placeholder { color: #78716c; font-weight: 700; }
+  .name-box-card input:focus { border-color: #38bdf8; box-shadow: 0 0 12px rgba(56,189,248,0.6); }
+
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    20%, 60% { transform: translateX(-8px); }
+    40%, 80% { transform: translateX(8px); }
+  }
+  .shake-error { animation: shake 0.35s; border-color: #ef4444 !important; }
+
+  .btn-primary {
+    width: 100%; max-width: 320px; padding: 16px; border-radius: 14px; border: 2px solid #fef08a;
     background: linear-gradient(135deg, #ef4444, #f97316); color: #fff;
-    font-size: 19px; font-weight: 900; cursor: pointer; letter-spacing: 1px;
+    font-size: 20px; font-weight: 900; cursor: pointer;
     box-shadow: 0 8px 25px rgba(239, 68, 68, 0.55);
+    touch-action: manipulation;
   }
-  #btnStart:active { transform: scale(0.96); }
+  .btn-primary:active { transform: scale(0.96); }
+
+  /* リザルトカード */
+  .result-box {
+    width: 100%; max-width: 330px; background: #1c1917; border: 2px solid #facc15;
+    border-radius: 18px; padding: 14px; margin-bottom: 12px;
+  }
+  .res-score { font-size: 36px; font-weight: 900; color: #4ade80; margin: 4px 0; }
+  .res-best { font-size: 13px; font-weight: 800; color: #fde047; }
+  .res-rank-list {
+    width: 100%; max-width: 330px; max-height: 34vh; overflow-y: auto;
+    display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px;
+  }
 
   /* ボトムシート型モーダル */
   .modal-backdrop {
     display: none; position: fixed; inset: 0; z-index: 40;
-    background: rgba(0,0,0,0.72); backdrop-filter: blur(3px);
+    background: rgba(0,0,0,0.75); backdrop-filter: blur(3px);
     align-items: flex-end; justify-content: center;
+    touch-action: manipulation;
   }
   .modal-backdrop.open { display: flex; }
   .bottom-sheet {
@@ -149,25 +220,30 @@
     background: #292524; border: 1px solid #44403c; border-radius: 14px; padding: 12px;
     display: flex; justify-content: space-between; align-items: center; gap: 10px;
   }
-  .card-info h4 { font-size: 15px; font-weight: 800; margin-bottom: 3px; color: #fafaf9; }
-  .card-info p { font-size: 12px; color: #a8a29e; line-height: 1.4; }
+  .card-info { display: flex; flex-direction: column; gap: 6px; text-align: left; }
+  .card-info h4 { font-size: 15px; font-weight: 900; color: #fafaf9; }
+  .spec-pills { display: flex; flex-wrap: wrap; gap: 5px; }
+  .pill {
+    font-size: 11px; font-weight: 900; padding: 3px 7px; border-radius: 6px;
+    background: #1c1917; border: 1px solid #57534e; color: #e7e5e4;
+  }
+  .pill.good { border-color: #22c55e; color: #86efac; background: rgba(34,197,94,0.12); }
+  .pill.gold { border-color: #eab308; color: #fde047; background: rgba(234,179,8,0.12); }
+
   .btn-action {
-    min-width: 96px; padding: 10px 12px; border-radius: 10px; border: none;
+    min-width: 92px; padding: 10px 10px; border-radius: 10px; border: none;
     font-weight: 900; font-size: 12px; cursor: pointer; text-align: center;
   }
   .btn-buy { background: #22c55e; color: #052e16; }
   .btn-buy:disabled { background: #44403c; color: #78716c; cursor: not-allowed; }
-  .btn-equip { background: #3b82f6; color: #fff; }
-  .btn-equipped { background: #57534e; color: #d6d3d1; }
 
-  /* ランキング行 */
   .rank-row {
     display: flex; align-items: center; justify-content: space-between;
-    background: #292524; padding: 10px 12px; border-radius: 10px; font-size: 13px;
+    background: #292524; padding: 9px 12px; border-radius: 10px; font-size: 13px;
   }
   .rank-row.me { border: 1.5px solid #facc15; background: #332b18; }
-  .rank-num { font-weight: 900; width: 34px; color: #facc15; }
-  .rank-name { flex: 1; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .rank-num { font-weight: 900; width: 32px; color: #facc15; text-align: left; }
+  .rank-name { flex: 1; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; }
   .rank-score { font-weight: 900; color: #4ade80; }
 </style>
 </head>
@@ -178,58 +254,89 @@
 <!-- 上部HUD -->
 <div id="hud">
   <div class="hud-row">
-    <div class="money-box">$<span id="moneyText">0</span> <span id="comboText" style="font-size:12px;color:#38bdf8;"></span></div>
-    <button class="btn-rank" id="btnOpenRank">🏆 TOP20</button>
+    <div class="money-box">$<span id="moneyText">0</span> <span id="comboText" style="font-size:11px;color:#38bdf8;"></span></div>
+    <div class="timer-box" id="timerBox">90.0s</div>
+    <button type="button" class="btn-rank" id="btnOpenRank">TOP20</button>
   </div>
   <div class="clean-bar-wrap">
     <div class="clean-label">
-      <span id="stageLabel"><span class="subway-badge" style="background:#16a34a;">4</span>SOUTH BRONX（荒廃ブロック）</span>
+      <span id="stageLabel"><span class="subway-badge" style="background:#16a34a;">4</span>SOUTH BRONX 裏路地</span>
       <span id="cleanPct">0%</span>
     </div>
     <div class="clean-track"><div id="cleanFill"></div></div>
   </div>
-  <div id="feverBanner">📻 BLOCK PARTY FEVER！全ゴミ価値10倍（残り <span id="feverSec">30</span>秒）🕺</div>
+  <div id="feverBanner">BLOCK PARTY FEVER! 報酬10倍（あと <span id="feverSec">15</span>秒）</div>
 </div>
 
 <!-- 下部バー -->
 <div id="bottomBar">
-  <div class="equip-pill" id="currentEquipLabel">GEAR: ✊ Lv.1 BARE HANDS</div>
-  <button id="btnOpenUpgrade">
-    🛠️ GEAR UP
+  <div class="equip-pill" id="currentEquipLabel">Lv.1 素手 <span class="action-tag">連打</span></div>
+  <button type="button" id="btnOpenUpgrade">
+    GEAR UP
     <span id="upgradeBadge">UP!</span>
   </button>
 </div>
 
 <!-- タイトル画面 -->
-<div id="titleOverlay">
-  <div class="subway-row">
-    <div class="line-icon" style="background:#16a34a;">4</div>
-    <div class="line-icon" style="background:#ea580c;">D</div>
-    <div class="line-icon" style="background:#dc2626;">1</div>
+<div class="full-overlay" id="titleOverlay">
+  <div class="rule-badge">90秒一本勝負・稼ぎ額バトル！</div>
+  <div class="game-title">ストリートお掃除ヒーロー<br><span style="font-size:17px;">〜ニューヨーク・ブロンクス編〜</span></div>
+
+  <div class="visual-guide">
+    <div class="vg-row">
+      <div class="vg-step"><span>Lv.1</span><span>連打</span></div>
+      <div class="vg-arrow">▶</div>
+      <div class="vg-step"><span>Lv.2</span><span>なぞる</span></div>
+      <div class="vg-arrow">▶</div>
+      <div class="vg-step"><span>Lv.3</span><span>1.5倍</span></div>
+      <div class="vg-arrow">▶</div>
+      <div class="vg-step"><span>Lv.4</span><span>吸引</span></div>
+      <div class="vg-arrow">▶</div>
+      <div class="vg-step"><span>Lv.5</span><span>自動</span></div>
+    </div>
+    <div class="vg-rule vg-bad">
+      <span>Lv.1 素手 × ネズミ・毒</span>
+      <span>ビリビリ硬直！</span>
+    </div>
+    <div class="vg-rule vg-good">
+      <span>Lv.2 軍手以上 × ネズミ・毒</span>
+      <span>ノーダメ回収！</span>
+    </div>
   </div>
-  <div style="font-size:48px;margin-bottom:6px;">📻👟👑</div>
-  <div class="game-title">BRONX CLEANUP<br>LEGEND</div>
-  <div class="game-sub">
-    80s NY・ブロンクスの路地をクリーンアップ！<br>
-    素手→革グローブ→ゴールドトング→重低音ラジカセへ進化し<br>
-    伝説のブロックパーティー会場を蘇らせろ！
+
+  <div class="name-box-card" id="nameBoxCard">
+    <div class="name-box-header">
+      <span>ランキング登録ネーム</span>
+      <span class="req-tag" id="nameReqBadge">ここに入力！</span>
+    </div>
+    <input type="text" id="playerNameInput" maxlength="12" placeholder="例：ブロンクス太郎">
   </div>
-  <div class="name-input-wrap">
-    <input type="text" id="playerNameInput" maxlength="12" placeholder="B-BOY / TAGネーム入力">
+
+  <button type="button" class="btn-primary" id="btnStart" onclick="window.__directStart(false)">90秒バトル開始！</button>
+</div>
+
+<!-- リザルト画面 -->
+<div class="full-overlay" id="resultOverlay" style="display:none;">
+  <div class="rule-badge">TIME UP! 90秒終了</div>
+  <div class="result-box">
+    <div style="font-size:12px;color:#a8a29e;font-weight:800;">今回の90秒トータル稼ぎ額</div>
+    <div class="res-score" id="resScoreText">$0</div>
+    <div class="res-best" id="resBestText">自己ベスト: $0</div>
   </div>
-  <button id="btnStart">📻 DROP THE BEAT!</button>
+  <div class="res-rank-list" id="resRankList"></div>
+  <button type="button" class="btn-primary" id="btnRetry" onclick="window.__directStart(true)">もう1回挑戦する！</button>
 </div>
 
 <!-- パワーアップモーダル -->
 <div class="modal-backdrop" id="upgradeModal">
   <div class="bottom-sheet">
     <div class="sheet-header">
-      <div class="sheet-title">🛠️ STREET GEAR & SKILLS</div>
-      <button class="btn-close" id="btnCloseUpgrade">✕</button>
+      <div class="sheet-title">GEAR &amp; SKILLS</div>
+      <button type="button" class="btn-close" id="btnCloseUpgrade">✕</button>
     </div>
     <div class="tabs">
-      <button class="tab-btn active" id="tabEquip">🧤 GEAR進化・切替</button>
-      <button class="tab-btn" id="tabPassive">💿 SKILL・クルー</button>
+      <button type="button" class="tab-btn active" id="tabEquip">次の道具へ進化</button>
+      <button type="button" class="tab-btn" id="tabPassive">金儲け強化</button>
     </div>
     <div class="sheet-body" id="upgradeList"></div>
   </div>
@@ -239,34 +346,99 @@
 <div class="modal-backdrop" id="rankModal">
   <div class="bottom-sheet">
     <div class="sheet-header">
-      <div class="sheet-title">🏆 BRONX HALL OF FAME</div>
-      <button class="btn-close" id="btnCloseRank">✕</button>
+      <div class="sheet-title">90秒バトル TOP20</div>
+      <button type="button" class="btn-close" id="btnCloseRank">✕</button>
     </div>
     <div style="display:flex;gap:8px;margin-bottom:10px;">
-      <input type="text" id="rankNameEdit" maxlength="12" style="flex:1;padding:8px 10px;border-radius:10px;border:1px solid #57534e;background:#0c0a09;color:#fff;font-weight:800;">
-      <button id="btnSaveRank" class="btn-action btn-buy">タグ更新＆送信</button>
+      <input type="text" id="rankNameEdit" maxlength="12" placeholder="名前を入力" style="flex:1;padding:8px 10px;border-radius:10px;border:1px solid #57534e;background:#0c0a09;color:#fff;font-weight:800;">
+      <button type="button" id="btnSaveRank" class="btn-action btn-buy">名前変更</button>
     </div>
-    <div id="syncStatus" style="font-size:11px;color:#a8a29e;margin-bottom:8px;">同期ステータス: 待機中</div>
+    <div id="syncStatus" style="font-size:11px;color:#a8a29e;margin-bottom:8px;">通信: 待機中</div>
     <div class="sheet-body" id="rankList"></div>
   </div>
 </div>
 
 <script>
+(function() {
+  function directStart(forceRetry) {
+    try {
+      var titleEl = document.getElementById("titleOverlay");
+      var resultEl = document.getElementById("resultOverlay");
+      var inp = document.getElementById("playerNameInput");
+      var card = document.getElementById("nameBoxCard");
+      var badge = document.getElementById("nameReqBadge");
+      var val = inp && inp.value ? inp.value.replace(/^\s+|\s+$/g, "") : "";
+
+      if (!forceRetry && !val) {
+        if (card) {
+          card.classList.remove("shake-error");
+          void card.offsetWidth;
+          card.classList.add("shake-error");
+        }
+        if (inp) { try { inp.focus(); } catch (e) {} }
+        return;
+      }
+
+      if (val) {
+        try { localStorage.setItem("bcl_name", val); } catch (e) {}
+        if (badge) {
+          badge.textContent = "OK";
+          badge.style.background = "#16a34a";
+        }
+      }
+
+      if (titleEl) titleEl.style.setProperty("display", "none", "important");
+      if (resultEl) resultEl.style.setProperty("display", "none", "important");
+
+      if (typeof window.__onGameStarted === "function") {
+        window.__onGameStarted(val || "新人ヒーロー");
+      }
+    } catch (err) {
+      var t = document.getElementById("titleOverlay");
+      if (t) t.style.display = "none";
+    }
+  }
+  window.__directStart = directStart;
+})();
+
 (() => {
-  // =========================================================================
-  // ★Firebase Realtime Database URL（末尾スラッシュなし）
-  // =========================================================================
   const FIREBASE_DB_URL = "https://street-cleanup-legend-default-rtdb.asia-southeast1.firebasedatabase.app";
+  const GAME_DURATION = 90.0;
 
   let playerId = localStorage.getItem("bcl_uid");
   if (!playerId) {
     playerId = "bboy_" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
     localStorage.setItem("bcl_uid", playerId);
   }
-  let playerName = localStorage.getItem("bcl_name") || "ROOKIE B-BOY";
-  document.getElementById("playerNameInput").value = playerName;
-  document.getElementById("rankNameEdit").value = playerName;
+  let savedName = localStorage.getItem("bcl_name") || "";
+  let playerName = savedName || "新人ヒーロー";
 
+  const nameInput = document.getElementById("playerNameInput");
+  const nameBoxCard = document.getElementById("nameBoxCard");
+  const nameReqBadge = document.getElementById("nameReqBadge");
+
+  if (savedName) {
+    nameInput.value = savedName;
+    nameReqBadge.textContent = "OK";
+    nameReqBadge.style.background = "#16a34a";
+  }
+  document.getElementById("rankNameEdit").value = savedName;
+
+  nameInput.addEventListener("input", () => {
+    const v = nameInput.value.trim();
+    if (v.length > 0) {
+      nameReqBadge.textContent = "OK";
+      nameReqBadge.style.background = "#16a34a";
+      nameBoxCard.classList.remove("shake-error");
+    } else {
+      nameReqBadge.textContent = "ここに入力！";
+      nameReqBadge.style.background = "#ef4444";
+    }
+  });
+
+  // ゲーム状態
+  let gameState = "title";
+  let timeLeft = GAME_DURATION;
   let money = 0;
   let totalEarned = 0;
   let combo = 0;
@@ -274,30 +446,59 @@
   let stunTimer = 0;
   let feverGauge = 0;
   let feverTimer = 0;
-  let cleanPoints = 0; // 0〜1000
+  let cleanPoints = 0;
   let currentEquip = 0;
   let activeTab = "equip";
   let isHolding = false;
   let pointerPos = { x: 0, y: 0 };
+  let swipeTrail = [];
+  let tutorialStep = 0;
 
+  // 90秒間しっかり駆け引きが続く経済バランス
   const EQUIPMENTS = [
-    { id: 0, name: "✊ Lv.1 BARE HANDS", cost: 0, unlocked: true, desc: "素手タップ回収。ネズミや謎のスライムに触れると硬直！" },
-    { id: 1, name: "🧤 Lv.2 LEATHER GLOVES", cost: 150, unlocked: false, desc: "指抜き革グローブ！スワイプ連続回収＆危険物ノーダメージ" },
-    { id: 2, name: "🥢 Lv.3 GOLD GRABBER", cost: 600, unlocked: false, desc: "カスタムトング！回収範囲拡大＆コンボ倍率2倍ブースト" },
-    { id: 3, name: "📻 Lv.4 BASS BLASTER", cost: 2500, unlocked: false, desc: "大型ブームボックス！長押し重低音で周辺のゴミを一気に吸引" },
-    { id: 4, name: "💿 Lv.5 TURNTABLE DRONE", cost: 10000, unlocked: false, desc: "レコード盤型ドローン！スクラッチ音と共に自動巡回吸引" }
+    { id: 0, name: "Lv.1 素手", tag: "連打", cost: 0, pills: [{ t: "タップ1個回収", c: "" }] },
+    { id: 1, name: "Lv.2 レザー軍手", tag: "なぞる", cost: 450, pills: [{ t: "指なぞり連続回収", c: "good" }, { t: "ネズミ・毒無効", c: "good" }] },
+    { id: 2, name: "Lv.3 ゴールドトング", tag: "広範囲", cost: 1800, pills: [{ t: "判定範囲UP", c: "good" }, { t: "報酬1.5倍", c: "gold" }, { t: "コンボ倍率2倍", c: "gold" }] },
+    { id: 3, name: "Lv.4 重低音ラジカセ", tag: "長押し吸引", cost: 6500, pills: [{ t: "長押し重低音吸引", c: "gold" }, { t: "超広範囲回収", c: "good" }] },
+    { id: 4, name: "Lv.5 ターンテーブル機", tag: "全自動", cost: 22000, pills: [{ t: "自動巡回＆高速吸引", c: "gold" }] }
   ];
 
   const PASSIVES = [
-    { id: "value", name: "💵 ストリート相場アップ", lv: 1, max: 20, baseCost: 100, desc: "全アイテム換金額 +25% / Lv" },
-    { id: "magnet", name: "🧲 グルーヴ磁力範囲拡大", lv: 1, max: 15, baseCost: 200, desc: "タップ・スワイプの回収半径を拡大" },
-    { id: "spawn", name: "👑 レアお宝ドロップ率UP", lv: 1, max: 15, baseCost: 250, desc: "K18チェーン・限定スニーカー・黄金マイク率UP" },
-    { id: "drone", name: "🛸 クルーDJドローン増設", lv: 0, max: 3, baseCost: 1500, desc: "自動でゴミを回収する仲間ドローンを追加" }
+    { id: "value", name: "買取レートUP", lv: 1, max: 15, baseCost: 220, badge: "報酬 +25% / Lv" },
+    { id: "magnet", name: "回収レンジUP", lv: 1, max: 10, baseCost: 350, badge: "判定半径拡大" },
+    { id: "spawn", name: "お宝出現率UP", lv: 1, max: 10, baseCost: 480, badge: "レアお宝出現率UP" },
+    { id: "drone", name: "自動ドローン追加", lv: 0, max: 3, baseCost: 3200, badge: "自動回収機 +1機" }
   ];
 
-  // =========================================================================
-  // Web Audio API: オールドスクール909ビート＆レコードスクラッチSE
-  // =========================================================================
+  let trashes = [];
+  let particles = [];
+  let floatingTexts = [];
+  let drones = [];
+  let tipTimer = 0;
+
+  function resetGameState() {
+    timeLeft = GAME_DURATION;
+    money = 0;
+    totalEarned = 0;
+    combo = 0;
+    comboTimer = 0;
+    stunTimer = 0;
+    feverGauge = 0;
+    feverTimer = 0;
+    cleanPoints = 0;
+    currentEquip = 0;
+    PASSIVES.forEach(p => { p.lv = p.id === "drone" ? 0 : 1; });
+    trashes = [];
+    particles = [];
+    floatingTexts = [];
+    drones = [];
+    swipeTrail = [];
+    tipTimer = 0;
+    spawnTrash(22);
+    updateHUD();
+  }
+
+  // Web Audio API (909ビート＆スクラッチ)
   let audioCtx = null;
   let beatStep = 0;
   function initAudio() {
@@ -310,7 +511,6 @@
       initAudio();
       const now = audioCtx.currentTime;
       if (type === "hazard") {
-        // レコード逆回転ダウン音
         const osc = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
         osc.type = "sawtooth";
@@ -322,9 +522,7 @@
         osc.start(now); osc.stop(now + 0.28);
         return;
       }
-
       if (type === "rare") {
-        // スクラッチ Wikki-wikki + ファンファーレ和音
         [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
           const osc = audioCtx.createOscillator();
           const gain = audioCtx.createGain();
@@ -337,20 +535,16 @@
         });
         return;
       }
-
-      // 909キック＆スクラッチ風ピッチベンド
       beatStep = (beatStep + 1) % 4;
       const osc = audioCtx.createOscillator();
       const gain = audioCtx.createGain();
       if (beatStep % 2 === 0) {
-        // 808/909 Boom Kick
         osc.type = "sine";
         osc.frequency.setValueAtTime(140, now);
         osc.frequency.exponentialRampToValueAtTime(42, now + 0.11);
         gain.gain.setValueAtTime(0.25, now);
         gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
       } else {
-        // Record Scratch chirp
         osc.type = "triangle";
         const baseF = 320 + Math.min(combo * 14, 420);
         osc.frequency.setValueAtTime(baseF, now);
@@ -364,7 +558,6 @@
     } catch (e) {}
   }
 
-  // Canvas初期化
   const canvas = document.getElementById("gameCanvas");
   const ctx = canvas.getContext("2d");
   let W = 0, H = 0;
@@ -375,42 +568,37 @@
   window.addEventListener("resize", resize);
   resize();
 
-  let trashes = [];
-  let particles = [];
-  let floatingTexts = [];
-  let drones = [];
-  let tipTimer = 0;
-
-  // ブロンクス仕様のゴミ＆お宝
+  // 絵文字ゼロ：カスタムベクター種別定義
   const TRASH_TYPES = [
-    { icon: "🍕", val: 10, type: "normal", r: 22 },  // ピザ箱
-    { icon: "🥫", val: 12, type: "normal", r: 22 },  // スプレー缶・空き缶
-    { icon: "🥤", val: 10, type: "normal", r: 22 },  // ソーダカップ
-    { icon: "🗞️", val: 14, type: "normal", r: 24 },  // ストリート新聞
-    { icon: "🐀", val: 25, type: "hazard", r: 24 },  // ブロンクスのネズミ（素手NG）
-    { icon: "☣️", val: 28, type: "hazard", r: 24 },  // 怪しいスライム（素手NG）
-    { icon: "👑", val: 200, type: "rare", r: 25 },   // K18ゴールドクラウン＆チェーン
-    { icon: "👟", val: 150, type: "rare", r: 25 },   // 幻の限定キックス
-    { icon: "🎤", val: 180, type: "rare", r: 25 }    // 黄金のオールドスクールマイク
+    { kind: "pizza",   val: 10,  type: "normal", r: 22 },
+    { kind: "can",     val: 12,  type: "normal", r: 20 },
+    { kind: "cup",     val: 10,  type: "normal", r: 20 },
+    { kind: "spray",   val: 14,  type: "normal", r: 21 },
+    { kind: "rat",     val: 28,  type: "hazard", r: 23 },
+    { kind: "barrel",  val: 32,  type: "hazard", r: 23 },
+    { kind: "crown",   val: 220, type: "rare",   r: 25 },
+    { kind: "sneaker", val: 160, type: "rare",   r: 25 },
+    { kind: "mic",     val: 190, type: "rare",   r: 25 }
   ];
 
   function spawnTrash(count = 1) {
     const rareBonus = (PASSIVES[2].lv - 1) * 0.025;
     for (let i = 0; i < count; i++) {
-      if (trashes.length > 55) break;
+      if (trashes.length > 60) break;
       const roll = Math.random();
       let tpl;
       if (roll < 0.07 + rareBonus) {
         tpl = TRASH_TYPES[6 + Math.floor(Math.random() * 3)];
-      } else if (roll < 0.23) {
+      } else if (roll < 0.24) {
         tpl = Math.random() < 0.5 ? TRASH_TYPES[4] : TRASH_TYPES[5];
       } else {
         tpl = TRASH_TYPES[Math.floor(Math.random() * 4)];
       }
       trashes.push({
-        x: 42 + Math.random() * (W - 84),
-        y: 118 + Math.random() * (H - 215),
-        icon: tpl.icon, val: tpl.val, type: tpl.type, r: tpl.r,
+        x: 46 + Math.random() * (W - 92),
+        y: 122 + Math.random() * (H - 220),
+        kind: tpl.kind, val: tpl.val, type: tpl.type, r: tpl.r,
+        rot: (Math.random() - 0.5) * 0.7,
         bob: Math.random() * Math.PI * 2
       });
     }
@@ -421,60 +609,66 @@
   }
 
   function addParticles(x, y, color, isBill = false) {
-    for (let i = 0; i < 6; i++) {
+    for (let i = 0; i < 7; i++) {
       const a = Math.random() * Math.PI * 2;
-      const sp = 45 + Math.random() * 95;
-      particles.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, color, life: 0.48, isBill });
+      const sp = 50 + Math.random() * 100;
+      particles.push({
+        x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
+        rot: Math.random() * Math.PI, vrot: (Math.random() - 0.5) * 10,
+        color, life: 0.52, isBill
+      });
     }
   }
 
   function collectTrash(idx) {
+    if (gameState !== "playing") return;
     const t = trashes[idx];
     if (!t) return;
 
     if (t.type === "hazard" && currentEquip === 0) {
-      stunTimer = 1.2;
+      stunTimer = 1.05;
       combo = 0;
       playHipHopSE("hazard");
-      addFloatText(t.x, t.y, "YO! 素手でネズミ触った！硬直！", "#ef4444");
+      addFloatText(t.x, t.y, "SHOCK! 素手NG", "#ef4444");
       trashes.splice(idx, 1);
       return;
     }
 
+    if (tutorialStep === 0) tutorialStep = 1;
     trashes.splice(idx, 1);
     combo++;
-    comboTimer = 2.3;
+    comboTimer = 2.2;
 
     const valueMult = 1 + (PASSIVES[0].lv - 1) * 0.25;
     const equipMult = currentEquip >= 2 ? 1.5 : 1.0;
-    const comboMult = 1 + Math.min(combo, 50) * (currentEquip >= 2 ? 0.06 : 0.03);
+    const comboMult = 1 + Math.min(combo, 50) * (currentEquip >= 2 ? 0.05 : 0.025);
     const feverMult = feverTimer > 0 ? 10 : 1;
 
     const gain = Math.round(t.val * valueMult * equipMult * comboMult * feverMult);
     money += gain;
     totalEarned += gain;
-    cleanPoints = Math.min(1000, cleanPoints + (t.type === "rare" ? 20 : 6));
+    cleanPoints = Math.min(1000, cleanPoints + (t.type === "rare" ? 26 : 8));
 
     if (feverTimer <= 0) {
-      feverGauge += (t.type === "rare" ? 13 : 3.8);
+      feverGauge += (t.type === "rare" ? 15 : 4.2);
       if (feverGauge >= 100) {
         feverGauge = 0;
-        feverTimer = 30;
+        feverTimer = 15;
         playHipHopSE("rare");
       }
     }
 
     playHipHopSE(t.type === "rare" ? "rare" : "collect");
     addParticles(t.x, t.y, t.type === "rare" ? "#fde047" : "#38bdf8", feverTimer > 0 || t.type === "rare");
-    addFloatText(t.x, t.y - 10, `+$${gain}`, t.type === "rare" ? "#fde047" : "#4ade80");
+    addFloatText(t.x, t.y - 12, `+$${gain}`, t.type === "rare" ? "#fde047" : "#4ade80");
     updateHUD();
   }
 
   function sweepAt(x, y, isTap) {
-    if (stunTimer > 0) return;
+    if (gameState !== "playing" || stunTimer > 0) return;
     if (!isTap && currentEquip === 0) return;
 
-    const baseR = currentEquip === 0 ? 34 : currentEquip === 1 ? 48 : currentEquip === 2 ? 64 : 88;
+    const baseR = currentEquip === 0 ? 32 : currentEquip === 1 ? 48 : currentEquip === 2 ? 64 : 88;
     const radius = baseR + (PASSIVES[1].lv - 1) * 6;
 
     for (let i = trashes.length - 1; i >= 0; i--) {
@@ -490,33 +684,43 @@
   canvas.addEventListener("pointerdown", (e) => {
     isHolding = true;
     pointerPos = { x: e.clientX, y: e.clientY };
+    if (currentEquip >= 1) swipeTrail.push({ x: e.clientX, y: e.clientY, life: 0.25 });
     sweepAt(e.clientX, e.clientY, true);
   });
   canvas.addEventListener("pointermove", (e) => {
     pointerPos = { x: e.clientX, y: e.clientY };
-    if (isHolding) sweepAt(e.clientX, e.clientY, false);
+    if (isHolding) {
+      if (currentEquip >= 1) swipeTrail.push({ x: e.clientX, y: e.clientY, life: 0.25 });
+      sweepAt(e.clientX, e.clientY, false);
+    }
   });
   window.addEventListener("pointerup", () => { isHolding = false; });
 
   function updateHUD() {
     document.getElementById("moneyText").textContent = money.toLocaleString();
-    document.getElementById("comboText").textContent = combo > 1 ? `${combo} HIT!` : "";
+    document.getElementById("comboText").textContent = combo > 1 ? `${combo} COMBO` : "";
+
+    const tBox = document.getElementById("timerBox");
+    tBox.textContent = `${Math.max(0, timeLeft).toFixed(1)}s`;
+    tBox.classList.toggle("urgent", timeLeft <= 15 && gameState === "playing");
+
     const pct = Math.floor(cleanPoints / 10);
     document.getElementById("cleanPct").textContent = pct + "%";
     document.getElementById("cleanFill").style.width = pct + "%";
 
     const labelEl = document.getElementById("stageLabel");
     if (pct < 30) {
-      labelEl.innerHTML = `<span class="subway-badge" style="background:#16a34a;">4</span>SOUTH BRONX（荒廃ブロック）`;
+      labelEl.innerHTML = `<span class="subway-badge" style="background:#16a34a;">4</span>SOUTH BRONX 裏路地`;
     } else if (pct < 70) {
-      labelEl.innerHTML = `<span class="subway-badge" style="background:#ea580c;">D</span>FORDHAM RD（グラフィティ街）`;
+      labelEl.innerHTML = `<span class="subway-badge" style="background:#ea580c;">D</span>FORDHAM アート通り`;
     } else if (pct < 100) {
-      labelEl.innerHTML = `<span class="subway-badge" style="background:#dc2626;">1</span>125th ST（ネオンアベニュー）`;
+      labelEl.innerHTML = `<span class="subway-badge" style="background:#dc2626;">1</span>125th ST ネオン街`;
     } else {
-      labelEl.innerHTML = `<span class="subway-badge" style="background:#eab308;color:#000;">★</span>LEGEND BLOCK PARTY会場🔥`;
+      labelEl.innerHTML = `<span class="subway-badge" style="background:#eab308;color:#000;">★</span>LEGEND BLOCK PARTY`;
     }
 
-    document.getElementById("currentEquipLabel").textContent = `GEAR: ${EQUIPMENTS[currentEquip].name}`;
+    const eq = EQUIPMENTS[currentEquip];
+    document.getElementById("currentEquipLabel").innerHTML = `${eq.name} <span class="action-tag">${eq.tag}</span>`;
 
     const feverEl = document.getElementById("feverBanner");
     if (feverTimer > 0) {
@@ -526,9 +730,10 @@
       feverEl.style.display = "none";
     }
 
-    let canBuy = EQUIPMENTS.some(eq => !eq.unlocked && money >= eq.cost);
+    const nextEq = EQUIPMENTS[currentEquip + 1];
+    let canBuy = Boolean(nextEq && money >= nextEq.cost);
     if (!canBuy) {
-      canBuy = PASSIVES.some(p => p.lv < p.max && money >= Math.round(p.baseCost * Math.pow(1.6, p.lv)));
+      canBuy = PASSIVES.some(p => p.lv < p.max && money >= Math.round(p.baseCost * Math.pow(1.75, p.lv - 1)));
     }
     const btnUp = document.getElementById("btnOpenUpgrade");
     const badge = document.getElementById("upgradeBadge");
@@ -540,31 +745,38 @@
     const list = document.getElementById("upgradeList");
     list.innerHTML = "";
     if (activeTab === "equip") {
-      EQUIPMENTS.forEach((eq, idx) => {
-        const card = document.createElement("div");
-        card.className = "card";
-        let btnHtml = "";
-        if (eq.unlocked) {
-          btnHtml = currentEquip === idx
-            ? `<button class="btn-action btn-equipped" disabled>装備中</button>`
-            : `<button class="btn-action btn-equip" data-equip="${idx}">装備する</button>`;
-        } else {
-          const dis = money < eq.cost ? "disabled" : "";
-          btnHtml = `<button class="btn-action btn-buy" data-unlock="${idx}" ${dis}>GET<br>$${eq.cost.toLocaleString()}</button>`;
-        }
-        card.innerHTML = `<div class="card-info"><h4>${eq.name}</h4><p>${eq.desc}</p></div>${btnHtml}`;
-        list.appendChild(card);
-      });
+      const nextEq = EQUIPMENTS[currentEquip + 1];
+      if (!nextEq) {
+        list.innerHTML = `<div class="card"><div class="card-info"><h4>MAX GEAR REACHED</h4><div class="spec-pills"><span class="pill gold">Lv.5 ターンテーブル機 稼働中</span></div></div></div>`;
+        return;
+      }
+      const dis = money < nextEq.cost ? "disabled" : "";
+      const pillsHtml = nextEq.pills.map(p => `<span class="pill ${p.c}">${p.t}</span>`).join("");
+      const card = document.createElement("div");
+      card.className = "card";
+      card.style.borderColor = "#facc15";
+      card.innerHTML = `
+        <div class="card-info">
+          <div style="font-size:11px;color:#fde047;font-weight:900;">NEXT EVOLUTION</div>
+          <h4>${nextEq.name}</h4>
+          <div class="spec-pills">${pillsHtml}</div>
+        </div>
+        <button type="button" class="btn-action btn-buy" id="btnEvolveNext" ${dis}>進化する<br>$${nextEq.cost.toLocaleString()}</button>
+      `;
+      list.appendChild(card);
     } else {
       PASSIVES.forEach((p, idx) => {
-        const cost = Math.round(p.baseCost * Math.pow(1.6, p.lv));
+        const cost = Math.round(p.baseCost * Math.pow(1.75, p.lv - 1));
         const isMax = p.lv >= p.max;
         const dis = isMax || money < cost ? "disabled" : "";
         const card = document.createElement("div");
         card.className = "card";
         card.innerHTML = `
-          <div class="card-info"><h4>${p.name} (Lv.${p.lv}/${p.max})</h4><p>${p.desc}</p></div>
-          <button class="btn-action btn-buy" data-passive="${idx}" ${dis}>${isMax ? "MAX" : "UP<br>$" + cost.toLocaleString()}</button>
+          <div class="card-info">
+            <h4>${p.name} (Lv.${p.lv}/${p.max})</h4>
+            <div class="spec-pills"><span class="pill gold">${p.badge}</span></div>
+          </div>
+          <button type="button" class="btn-action btn-buy" data-passive="${idx}" ${dis}>${isMax ? "MAX" : "強化<br>$" + cost.toLocaleString()}</button>
         `;
         list.appendChild(card);
       });
@@ -574,23 +786,19 @@
   document.getElementById("upgradeList").addEventListener("click", (e) => {
     const btn = e.target.closest("button");
     if (!btn) return;
-    if (btn.dataset.unlock !== undefined) {
-      const idx = Number(btn.dataset.unlock);
-      const eq = EQUIPMENTS[idx];
-      if (!eq.unlocked && money >= eq.cost) {
-        money -= eq.cost;
-        eq.unlocked = true;
-        currentEquip = idx;
+    if (btn.id === "btnEvolveNext") {
+      const nextEq = EQUIPMENTS[currentEquip + 1];
+      if (nextEq && money >= nextEq.cost) {
+        money -= nextEq.cost;
+        currentEquip++;
+        tutorialStep = 2;
         playHipHopSE("rare");
-        if (idx === 4 && drones.length === 0) drones.push({ x: W / 2, y: H / 2, angle: 0 });
+        if (currentEquip === 4 && drones.length === 0) drones.push({ x: W / 2, y: H / 2, angle: 0 });
       }
-    } else if (btn.dataset.equip !== undefined) {
-      currentEquip = Number(btn.dataset.equip);
-      playHipHopSE("collect");
     } else if (btn.dataset.passive !== undefined) {
       const idx = Number(btn.dataset.passive);
       const p = PASSIVES[idx];
-      const cost = Math.round(p.baseCost * Math.pow(1.6, p.lv));
+      const cost = Math.round(p.baseCost * Math.pow(1.75, p.lv - 1));
       if (p.lv < p.max && money >= cost) {
         money -= cost;
         p.lv++;
@@ -602,66 +810,69 @@
     renderUpgradeList();
   });
 
-  // =========================================================================
-  // Firebase Realtime Database オンラインランキング連携
-  // =========================================================================
   function isFirebaseConfigured() {
     return FIREBASE_DB_URL && FIREBASE_DB_URL.startsWith("https://") && !FIREBASE_DB_URL.includes("YOUR_FIREBASE");
   }
 
-  async function syncScoreToFirebase() {
+  async function syncAndGetLeaderboard() {
     const statusEl = document.getElementById("syncStatus");
-    const bestScore = Math.max(totalEarned, Number(localStorage.getItem("bcl_best") || 0));
-    localStorage.setItem("bcl_best", String(bestScore));
+    const prevBest = Number(localStorage.getItem("bcl_90s_best") || 0);
+    const bestScore = Math.max(totalEarned, prevBest);
+    localStorage.setItem("bcl_90s_best", String(bestScore));
     const myRecord = { name: playerName, score: bestScore, updatedAt: Date.now() };
 
     if (!isFirebaseConfigured()) {
-      statusEl.textContent = "同期ステータス: ローカルモード（Firebase URL未設定）";
-      renderRankingList([
+      statusEl.textContent = "通信: お試しモード";
+      const list = [
         { uid: playerId, name: playerName, score: bestScore },
-        { uid: "npc1", name: "DJ KOOL HERC", score: 25000 },
-        { uid: "npc2", name: "BRONX KING 183", score: 8400 },
-        { uid: "npc3", name: "SUBWAY TAGGER", score: 1200 }
-      ]);
-      return;
+        { uid: "npc1", name: "ブロンクスの掃除王", score: 24500 },
+        { uid: "npc2", name: "ゴールドトング職人", score: 11200 },
+        { uid: "npc3", name: "路地裏のルーキー", score: 3400 }
+      ];
+      renderRankingList(list, "rankList");
+      renderRankingList(list, "resRankList");
+      return bestScore;
     }
 
     try {
-      statusEl.textContent = "同期ステータス: ランキング通信中...";
-      await fetch(`${FIREBASE_DB_URL}/leaderboard/${playerId}.json`, {
+      statusEl.textContent = "通信: 更新中...";
+      await fetch(`${FIREBASE_DB_URL}/leaderboard_90s/${playerId}.json`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(myRecord)
       });
 
-      const res = await fetch(`${FIREBASE_DB_URL}/leaderboard.json`);
+      const res = await fetch(`${FIREBASE_DB_URL}/leaderboard_90s.json`);
       const data = await res.json();
       const list = [];
       if (data) {
         Object.keys(data).forEach(uid => {
           if (data[uid] && typeof data[uid].score === "number") {
-            list.push({ uid, name: data[uid].name || "B-BOY", score: data[uid].score });
+            list.push({ uid, name: data[uid].name || "名無し", score: data[uid].score });
           }
         });
       }
-      statusEl.textContent = `同期ステータス: オンライン同期完了（参加 ${list.length}人）`;
-      renderRankingList(list);
+      statusEl.textContent = `通信: オンライン（${list.length}人参加）`;
+      renderRankingList(list, "rankList");
+      renderRankingList(list, "resRankList");
+      return bestScore;
     } catch (err) {
-      statusEl.textContent = "同期ステータス: 通信エラー（オフライン表示）";
+      statusEl.textContent = "通信: オフライン";
+      return bestScore;
     }
   }
 
-  function renderRankingList(list) {
+  function renderRankingList(list, targetId) {
     list.sort((a, b) => b.score - a.score);
     const top20 = list.slice(0, 20);
-    const container = document.getElementById("rankList");
+    const container = document.getElementById(targetId);
     container.innerHTML = "";
     top20.forEach((item, i) => {
       const row = document.createElement("div");
       row.className = "rank-row" + (item.uid === playerId ? " me" : "");
-      const medal = i === 0 ? "👑" : i === 1 ? "🥈" : i === 2 ? "🥉" : `${i + 1}`;
+      const rankBadge = i === 0 ? "#1" : i === 1 ? "#2" : i === 2 ? "#3" : `${i + 1}`;
       row.innerHTML = `
-        <div class="rank-num">${medal}</div>
+        <div class="rank-num">${rankBadge}</div>
         <div class="rank-name">${escapeHtml(item.name)}</div>
         <div class="rank-score">$${item.score.toLocaleString()}</div>
       `;
@@ -673,21 +884,33 @@
     return String(s).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
   }
 
-  document.getElementById("btnStart").addEventListener("click", () => {
-    const val = document.getElementById("playerNameInput").value.trim();
-    if (val) {
-      playerName = val;
-      localStorage.setItem("bcl_name", playerName);
-      document.getElementById("rankNameEdit").value = playerName;
-    }
+  async function finishGame() {
+    gameState = "gameover";
+    isHolding = false;
+    document.getElementById("upgradeModal").classList.remove("open");
+    document.getElementById("rankModal").classList.remove("open");
     playHipHopSE("rare");
-    document.getElementById("titleOverlay").style.display = "none";
-    if (trashes.length === 0) spawnTrash(18);
-    updateHUD();
-    syncScoreToFirebase();
-  });
+
+    const bestScore = await syncAndGetLeaderboard();
+    document.getElementById("resScoreText").textContent = `$${totalEarned.toLocaleString()}`;
+    document.getElementById("resBestText").textContent =
+      totalEarned >= bestScore && totalEarned > 0
+        ? `NEW RECORD! 自己ベスト: $${bestScore.toLocaleString()}`
+        : `自己ベスト: $${bestScore.toLocaleString()}`;
+    document.getElementById("resultOverlay").style.display = "flex";
+  }
+
+  window.__onGameStarted = function(chosenName) {
+    playerName = chosenName || "新人ヒーロー";
+    const rankEdit = document.getElementById("rankNameEdit");
+    if (rankEdit) rankEdit.value = playerName;
+    try { playHipHopSE("rare"); } catch (e) {}
+    try { resetGameState(); } catch (e) {}
+    gameState = "playing";
+  };
 
   document.getElementById("btnOpenUpgrade").addEventListener("click", () => {
+    if (gameState !== "playing") return;
     renderUpgradeList();
     document.getElementById("upgradeModal").classList.add("open");
   });
@@ -709,7 +932,7 @@
 
   document.getElementById("btnOpenRank").addEventListener("click", () => {
     document.getElementById("rankModal").classList.add("open");
-    syncScoreToFirebase();
+    syncAndGetLeaderboard();
   });
   document.getElementById("btnCloseRank").addEventListener("click", () => {
     document.getElementById("rankModal").classList.remove("open");
@@ -718,208 +941,412 @@
     const val = document.getElementById("rankNameEdit").value.trim();
     if (val) {
       playerName = val;
+      nameInput.value = val;
       localStorage.setItem("bcl_name", playerName);
     }
-    syncScoreToFirebase();
+    syncAndGetLeaderboard();
   });
 
-  // メインループ
-  let lastTime = performance.now();
-  let spawnAcc = 0;
-  let autoSyncAcc = 0;
+  // =========================================================================
+  // リッチ2Dベクター描画ヘルパー（絵文字ゼロ）
+  // =========================================================================
+  function drawTrashItem(t, now) {
+    ctx.save();
+    ctx.translate(t.x, t.y);
+    const pulse = t.type === "rare" ? 1 + Math.sin(t.bob) * 0.12 : 1;
+    ctx.scale(pulse, pulse);
+    ctx.rotate(t.rot + (t.type === "rare" ? Math.sin(t.bob * 0.6) * 0.15 : 0));
 
-  function loop(now) {
-    const dt = Math.min(0.05, (now - lastTime) / 1000);
-    lastTime = now;
+    // 接地シャドウ
+    ctx.fillStyle = "rgba(0,0,0,0.4)";
+    ctx.beginPath();
+    ctx.ellipse(2, 12, 16, 6, 0, 0, Math.PI * 2);
+    ctx.fill();
 
-    if (stunTimer > 0) stunTimer -= dt;
-    if (comboTimer > 0) {
-      comboTimer -= dt;
-      if (comboTimer <= 0) { combo = 0; updateHUD(); }
-    }
-    if (feverTimer > 0) {
-      feverTimer -= dt;
-      if (feverTimer <= 0) feverTimer = 0;
-      updateHUD();
-    }
-
-    spawnAcc += dt;
-    const interval = feverTimer > 0 ? 0.17 : Math.max(0.35, 1.05 - PASSIVES[2].lv * 0.05);
-    if (spawnAcc >= interval) {
-      spawnAcc = 0;
-      spawnTrash(feverTimer > 0 ? 3 : 1);
+    if (t.type === "rare") {
+      ctx.shadowColor = "#facc15";
+      ctx.shadowBlur = 18;
+    } else if (t.type === "hazard") {
+      ctx.shadowColor = "#ef4444";
+      ctx.shadowBlur = 12;
     }
 
-    // 浄化率85%以上でB-BOYオーディエンスからパッシブチップ収入
-    const cleanRatio = cleanPoints / 1000;
-    if (cleanRatio >= 0.85) {
-      tipTimer += dt;
-      if (tipTimer >= 3.0) {
-        tipTimer = 0;
-        const tip = 25 * PASSIVES[0].lv;
-        money += tip;
-        totalEarned += tip;
-        addFloatText(W * 0.5, 128, `🕺 B-BOY TIP +$${tip}!`, "#facc15");
-        updateHUD();
+    switch (t.kind) {
+      case "can": {
+        const g = ctx.createLinearGradient(-10, -14, 10, 14);
+        g.addColorStop(0, "#ef4444"); g.addColorStop(0.5, "#f87171"); g.addColorStop(1, "#991b1b");
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.roundRect(-9, -13, 18, 26, 4);
+        ctx.fill();
+        ctx.fillStyle = "#e2e8f0";
+        ctx.fillRect(-8, -14, 16, 3);
+        ctx.fillRect(-8, 11, 16, 3);
+        ctx.fillStyle = "rgba(255,255,255,0.45)";
+        ctx.fillRect(-5, -10, 3, 20);
+        break;
+      }
+      case "pizza": {
+        ctx.fillStyle = "#d97706";
+        ctx.beginPath();
+        ctx.moveTo(-16, 10); ctx.lineTo(16, 10); ctx.lineTo(12, -10); ctx.lineTo(-12, -10);
+        ctx.closePath(); ctx.fill();
+        ctx.fillStyle = "#fbbf24";
+        ctx.beginPath();
+        ctx.moveTo(-14, 7); ctx.lineTo(14, 7); ctx.lineTo(10, -8); ctx.lineTo(-10, -8);
+        ctx.closePath(); ctx.fill();
+        ctx.fillStyle = "#dc2626";
+        [[-4, 1], [5, -1], [0, 4]].forEach(([px, py]) => {
+          ctx.beginPath(); ctx.arc(px, py, 2.8, 0, Math.PI * 2); ctx.fill();
+        });
+        break;
+      }
+      case "cup": {
+        ctx.fillStyle = "#f8fafc";
+        ctx.beginPath();
+        ctx.moveTo(-8, -10); ctx.lineTo(8, -10); ctx.lineTo(6, 13); ctx.lineTo(-6, 13);
+        ctx.closePath(); ctx.fill();
+        ctx.fillStyle = "#2563eb";
+        ctx.fillRect(-7, -3, 14, 6);
+        ctx.strokeStyle = "#ef4444"; ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.moveTo(0, -10); ctx.lineTo(5, -19); ctx.stroke();
+        break;
+      }
+      case "spray": {
+        const g = ctx.createLinearGradient(-8, 0, 8, 0);
+        g.addColorStop(0, "#0284c7"); g.addColorStop(0.5, "#38bdf8"); g.addColorStop(1, "#0369a1");
+        ctx.fillStyle = g;
+        ctx.beginPath(); ctx.roundRect(-8, -9, 16, 22, 3); ctx.fill();
+        ctx.fillStyle = "#cbd5e1";
+        ctx.beginPath(); ctx.arc(0, -9, 7, Math.PI, 0); ctx.fill();
+        ctx.fillStyle = "#facc15";
+        ctx.fillRect(-3, -15, 6, 4);
+        break;
+      }
+      case "rat": {
+        // 尻尾アニメ
+        ctx.strokeStyle = "#f472b6"; ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(-12, 4);
+        ctx.quadraticCurveTo(-22, -4 + Math.sin(now * 0.015) * 6, -26, 5);
+        ctx.stroke();
+        // 体
+        ctx.fillStyle = "#52525b";
+        ctx.beginPath(); ctx.ellipse(0, 2, 14, 9, 0, 0, Math.PI * 2); ctx.fill();
+        // 耳
+        ctx.fillStyle = "#71717a";
+        ctx.beginPath(); ctx.arc(7, -6, 4.5, 0, Math.PI * 2); ctx.fill();
+        // 赤い光る目
+        ctx.fillStyle = "#ef4444";
+        ctx.beginPath(); ctx.arc(10, 0, 2.2, 0, Math.PI * 2); ctx.fill();
+        break;
+      }
+      case "barrel": {
+        const g = ctx.createLinearGradient(-11, 0, 11, 0);
+        g.addColorStop(0, "#15803d"); g.addColorStop(0.5, "#22c55e"); g.addColorStop(1, "#14532d");
+        ctx.fillStyle = g;
+        ctx.beginPath(); ctx.roundRect(-11, -14, 22, 28, 3); ctx.fill();
+        ctx.fillStyle = "#facc15";
+        ctx.beginPath(); ctx.moveTo(0, -6); ctx.lineTo(6, 5); ctx.lineTo(-6, 5); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = "#84cc16";
+        ctx.beginPath(); ctx.arc(-4, -15, 4, 0, Math.PI * 2); ctx.fill();
+        break;
+      }
+      case "crown": {
+        const g = ctx.createLinearGradient(-15, -12, 15, 12);
+        g.addColorStop(0, "#fef08a"); g.addColorStop(0.5, "#eab308"); g.addColorStop(1, "#a16207");
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.moveTo(-15, 10); ctx.lineTo(-17, -8); ctx.lineTo(-7, 0);
+        ctx.lineTo(0, -13); ctx.lineTo(7, 0); ctx.lineTo(17, -8); ctx.lineTo(15, 10);
+        ctx.closePath(); ctx.fill();
+        ctx.fillStyle = "#ef4444";
+        ctx.beginPath(); ctx.arc(0, 4, 2.8, 0, Math.PI * 2); ctx.fill();
+        break;
+      }
+      case "sneaker": {
+        ctx.fillStyle = "#fff";
+        ctx.beginPath(); ctx.roundRect(-15, 5, 30, 6, 3); ctx.fill();
+        ctx.fillStyle = "#ef4444";
+        ctx.beginPath();
+        ctx.moveTo(-14, 5); ctx.lineTo(-14, -10); ctx.lineTo(-2, -10);
+        ctx.lineTo(5, -2); ctx.lineTo(15, 0); ctx.lineTo(15, 5);
+        ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = "#fff"; ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.moveTo(-8, 1); ctx.lineTo(6, 1); ctx.stroke();
+        break;
+      }
+      case "mic": {
+        ctx.fillStyle = "#eab308";
+        ctx.beginPath();
+        ctx.moveTo(-4, -2); ctx.lineTo(4, -2); ctx.lineTo(2.5, 15); ctx.lineTo(-2.5, 15);
+        ctx.closePath(); ctx.fill();
+        const g = ctx.createRadialGradient(-2, -10, 2, 0, -8, 10);
+        g.addColorStop(0, "#fef08a"); g.addColorStop(1, "#ca8a04");
+        ctx.fillStyle = g;
+        ctx.beginPath(); ctx.arc(0, -8, 8.5, 0, Math.PI * 2); ctx.fill();
+        break;
       }
     }
+    ctx.restore();
+  }
 
-    autoSyncAcc += dt;
-    if (autoSyncAcc >= 20 && totalEarned > 0) {
-      autoSyncAcc = 0;
-      if (isFirebaseConfigured()) {
-        const best = Math.max(totalEarned, Number(localStorage.getItem("bcl_best") || 0));
-        localStorage.setItem("bcl_best", String(best));
-        fetch(`${FIREBASE_DB_URL}/leaderboard/${playerId}.json`, {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ name: playerName, score: best, updatedAt: Date.now() })
-        }).catch(() => {});
-      }
-    }
-
-    // ブームボックス長押し重低音吸引
-    if (isHolding && currentEquip >= 3 && stunTimer <= 0) {
-      trashes.forEach(t => {
-        const dx = pointerPos.x - t.x, dy = pointerPos.y - t.y;
-        const dist = Math.hypot(dx, dy);
-        if (dist < 230 && dist > 5) {
-          t.x += (dx / dist) * 270 * dt;
-          t.y += (dy / dist) * 270 * dt;
-        }
-      });
-      sweepAt(pointerPos.x, pointerPos.y, false);
-    }
-
-    // ターンテーブルドローン巡回
-    drones.forEach((d, idx) => {
-      d.angle += dt * (1.9 + idx * 0.3);
-      d.x = W * 0.5 + Math.cos(d.angle) * (W * 0.32);
-      d.y = H * 0.5 + Math.sin(d.angle * 1.4) * (H * 0.25);
-      sweepAt(d.x, d.y, false);
-    });
-
-    // =====================================================================
-    // 描画：ブロンクス・アスファルト＆赤レンガ歩道
-    // =====================================================================
-    const r = Math.round(28 + cleanRatio * 22);
-    const g = Math.round(24 + cleanRatio * 28);
-    const b = Math.round(26 + cleanRatio * 42);
-    ctx.fillStyle = `rgb(${r},${g},${b})`;
+  function drawStreetEnvironment(now, cleanRatio) {
+    // アスファルト路面グラデーション
+    const bgGrad = ctx.createLinearGradient(0, 0, 0, H);
+    const r = Math.round(24 + cleanRatio * 18);
+    const g = Math.round(21 + cleanRatio * 24);
+    const b = Math.round(23 + cleanRatio * 38);
+    bgGrad.addColorStop(0, `rgb(${r + 8},${g + 8},${b + 12})`);
+    bgGrad.addColorStop(1, `rgb(${r},${g},${b})`);
+    ctx.fillStyle = bgGrad;
     ctx.fillRect(0, 0, W, H);
 
-    // FEVER時はミラーボール風ネオンフラッシュ
+    // フィーバー時のクラブ照明レーザー
     if (feverTimer > 0) {
-      const hue = (now * 0.15) % 360;
-      ctx.fillStyle = `hsla(${hue}, 80%, 50%, 0.12)`;
+      const hue = (now * 0.18) % 360;
+      ctx.fillStyle = `hsla(${hue}, 85%, 50%, 0.13)`;
       ctx.fillRect(0, 0, W, H);
     }
 
-    // 左右の赤レンガ歩道（ブラウンストーン風）
+    // 左右のブラウンストーン赤レンガ壁＋目地ライン
     ctx.fillStyle = cleanRatio > 0.5 ? "#7c2d12" : "#451a03";
-    ctx.fillRect(0, 0, 26, H);
-    ctx.fillRect(W - 26, 0, 26, H);
+    ctx.fillRect(0, 0, 28, H);
+    ctx.fillRect(W - 28, 0, 28, H);
+    ctx.strokeStyle = "rgba(0,0,0,0.35)";
+    ctx.lineWidth = 1.5;
+    for (let y = 0; y < H; y += 16) {
+      ctx.beginPath();
+      ctx.moveTo(0, y); ctx.lineTo(28, y);
+      ctx.moveTo(W - 28, y); ctx.lineTo(W, y);
+      ctx.stroke();
+    }
 
-    // 道路のイエローセンターライン（NYストリート仕様）
-    ctx.strokeStyle = `rgba(250, 204, 21, ${0.18 + cleanRatio * 0.35})`;
+    // NYイエローセンターライン
+    ctx.strokeStyle = `rgba(250, 204, 21, ${0.2 + cleanRatio * 0.4})`;
     ctx.lineWidth = 4;
-    ctx.setLineDash([26, 22]);
+    ctx.setLineDash([28, 22]);
     ctx.beginPath();
     ctx.moveTo(W * 0.5, 92);
     ctx.lineTo(W * 0.5, H - 72);
     ctx.stroke();
     ctx.setLineDash([]);
 
-    // 路上のグラフィティアート（浄化が進むとカラフルに浮かび上がる）
+    // ストリートグラフィティ（浄化でネオン発光）
     ctx.save();
     ctx.textAlign = "center";
     ctx.font = "900 32px Impact, sans-serif";
+    if (cleanRatio >= 0.4) {
+      ctx.shadowColor = "#facc15";
+      ctx.shadowBlur = 12;
+    }
     ctx.fillStyle = cleanRatio < 0.4
       ? "rgba(255,255,255,0.06)"
-      : `rgba(250, 204, 21, ${0.12 + cleanRatio * 0.16})`;
+      : `rgba(250, 204, 21, ${0.16 + cleanRatio * 0.22})`;
     ctx.fillText("BRONX 1984", W * 0.5, H * 0.36);
+
+    if (cleanRatio >= 0.6) {
+      ctx.shadowColor = "#38bdf8";
+      ctx.shadowBlur = 14;
+    }
     ctx.fillStyle = cleanRatio < 0.4
       ? "rgba(255,255,255,0.05)"
-      : `rgba(56, 189, 248, ${0.12 + cleanRatio * 0.16})`;
-    ctx.fillText("HIP-HOP NEVER DIES", W * 0.5, H * 0.68);
+      : `rgba(56, 189, 248, ${0.16 + cleanRatio * 0.22})`;
+    ctx.fillText("90 SEC BATTLE", W * 0.5, H * 0.68);
     ctx.restore();
 
-    // 消火栓＆ブロックパーティー演出
-    ctx.font = "22px sans-serif";
-    ctx.textAlign = "center";
-    ctx.fillText("🧯", 13, H * 0.45);
+    // カスタムベクター消火栓（左歩道）
+    const hyX = 14, hyY = H * 0.45;
+    ctx.fillStyle = "#dc2626";
+    ctx.beginPath(); ctx.roundRect(hyX - 6, hyY - 12, 12, 24, 3); ctx.fill();
+    ctx.fillStyle = "#fbbf24";
+    ctx.fillRect(hyX - 9, hyY - 4, 18, 5);
     if (cleanRatio >= 0.5) {
-      ctx.fillText("💦", 32, H * 0.45);
-      ctx.fillText("📻", W - 13, H * 0.35);
-    }
-    if (cleanRatio >= 0.85) {
-      const bounceY = Math.abs(Math.sin(now * 0.008)) * 6;
-      ctx.font = "26px sans-serif";
-      ctx.fillText("🕺", W * 0.35, 118 - bounceY);
-      ctx.fillText("💃", W * 0.65, 118 - bounceY);
-      ctx.fillText("🎧", W * 0.5, 116);
+      // 浄化50%以上で放水パーティクル噴射
+      ctx.strokeStyle = "rgba(56, 189, 248, 0.75)";
+      ctx.lineWidth = 3;
+      for (let s = 0; s < 3; s++) {
+        const len = 18 + Math.sin(now * 0.02 + s) * 8;
+        ctx.beginPath();
+        ctx.moveTo(hyX + 8, hyY - 2);
+        ctx.quadraticCurveTo(hyX + 18, hyY - 10 + s * 4, hyX + 10 + len, hyY + 12);
+        ctx.stroke();
+      }
     }
 
-    // ゴミ＆お宝描画
-    ctx.textBaseline = "middle";
+    // 浄化85%以上でDJターンテーブルブース出現
+    if (cleanRatio >= 0.85) {
+      const djX = W * 0.5, djY = 114;
+      ctx.fillStyle = "#18181b";
+      ctx.strokeStyle = "#facc15";
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.roundRect(djX - 44, djY - 14, 88, 26, 6); ctx.fill(); ctx.stroke();
+      [-22, 22].forEach(ox => {
+        ctx.fillStyle = "#3f3f46";
+        ctx.beginPath(); ctx.arc(djX + ox, djY - 1, 9, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#ef4444";
+        ctx.beginPath(); ctx.arc(djX + ox, djY - 1, 3, 0, Math.PI * 2); ctx.fill();
+      });
+    }
+  }
+
+  let lastTime = performance.now();
+  let spawnAcc = 0;
+
+  function loop(now) {
+    const dt = Math.min(0.05, (now - lastTime) / 1000);
+    lastTime = now;
+
+    if (gameState === "playing") {
+      timeLeft -= dt;
+      if (timeLeft <= 0) {
+        timeLeft = 0;
+        updateHUD();
+        finishGame();
+      } else {
+        if (stunTimer > 0) stunTimer -= dt;
+        if (comboTimer > 0) {
+          comboTimer -= dt;
+          if (comboTimer <= 0) combo = 0;
+        }
+        if (feverTimer > 0) {
+          feverTimer -= dt;
+          if (feverTimer <= 0) feverTimer = 0;
+        }
+
+        spawnAcc += dt;
+        const interval = feverTimer > 0 ? 0.16 : Math.max(0.32, 0.90 - PASSIVES[2].lv * 0.045);
+        if (spawnAcc >= interval) {
+          spawnAcc = 0;
+          spawnTrash(feverTimer > 0 ? 3 : 1);
+        }
+
+        const cleanRatio = cleanPoints / 1000;
+        if (cleanRatio >= 0.85) {
+          tipTimer += dt;
+          if (tipTimer >= 2.5) {
+            tipTimer = 0;
+            const tip = 60 * PASSIVES[0].lv;
+            money += tip;
+            totalEarned += tip;
+            addFloatText(W * 0.5, 134, `DJ TIP +$${tip}`, "#facc15");
+          }
+        }
+
+        if (isHolding && currentEquip >= 3 && stunTimer <= 0) {
+          trashes.forEach(t => {
+            const dx = pointerPos.x - t.x, dy = pointerPos.y - t.y;
+            const dist = Math.hypot(dx, dy);
+            if (dist < 245 && dist > 5) {
+              t.x += (dx / dist) * 300 * dt;
+              t.y += (dy / dist) * 300 * dt;
+            }
+          });
+          sweepAt(pointerPos.x, pointerPos.y, false);
+        }
+
+        drones.forEach((d, idx) => {
+          d.angle += dt * (2.1 + idx * 0.35);
+          d.x = W * 0.5 + Math.cos(d.angle) * (W * 0.32);
+          d.y = H * 0.5 + Math.sin(d.angle * 1.4) * (H * 0.25);
+          sweepAt(d.x, d.y, false);
+        });
+
+        updateHUD();
+      }
+    }
+
+    const cleanRatio = cleanPoints / 1000;
+    drawStreetEnvironment(now, cleanRatio);
+
+    // ゴミ＆お宝のカスタム描画
     trashes.forEach(t => {
       t.bob += dt * 4.5;
-      const scale = t.type === "rare" ? 1 + Math.sin(t.bob) * 0.14 : 1;
-      ctx.save();
-      ctx.translate(t.x, t.y);
-      ctx.scale(scale, scale);
-      if (t.type === "rare") {
-        ctx.shadowColor = "#facc15";
-        ctx.shadowBlur = 16;
-      } else if (t.type === "hazard") {
-        ctx.shadowColor = "#ef4444";
-        ctx.shadowBlur = 10;
-      }
-      ctx.font = "29px sans-serif";
-      ctx.fillText(t.icon, 0, 0);
-      ctx.restore();
+      drawTrashItem(t, now);
     });
 
-    // ターンテーブルドローン描画
+    // 言語レス・ビジュアルガイド（ベクターのターゲットリング）
+    if (gameState === "playing" && tutorialStep === 0) {
+      const target = trashes.find(t => t.type === "normal");
+      if (target) {
+        const pulseR = 24 + Math.sin(now * 0.012) * 8;
+        ctx.strokeStyle = "#fde047";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(target.x, target.y, pulseR, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.fillStyle = "#fde047";
+        ctx.font = "900 12px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("TAP!", target.x, target.y - pulseR - 6);
+      }
+    }
+
+    // スワイプネオントレイル
+    for (let i = swipeTrail.length - 1; i >= 0; i--) {
+      const s = swipeTrail[i];
+      s.life -= dt;
+      if (s.life <= 0) { swipeTrail.splice(i, 1); continue; }
+      ctx.fillStyle = `rgba(56, 189, 248, ${s.life * 2.2})`;
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, 12 * s.life * 3, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // カスタムベクターレコードドローン
     drones.forEach(d => {
       ctx.save();
       ctx.translate(d.x, d.y);
       ctx.rotate(now * 0.008);
-      ctx.font = "28px sans-serif";
-      ctx.fillText("💿", 0, 0);
+      ctx.fillStyle = "#18181b";
+      ctx.strokeStyle = "#38bdf8";
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(0, 0, 15, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#facc15";
+      ctx.beginPath(); ctx.arc(0, 0, 5, 0, Math.PI * 2); ctx.fill();
       ctx.restore();
     });
 
-    // ブームボックス重低音ウェーブ
-    if (isHolding && currentEquip >= 3) {
-      ctx.strokeStyle = "rgba(250, 204, 21, 0.45)";
+    // 重低音ラジカセ吸引ショックウェーブ
+    if (isHolding && currentEquip >= 3 && gameState === "playing") {
+      ctx.strokeStyle = "rgba(250, 204, 21, 0.55)";
       ctx.lineWidth = 3;
       ctx.beginPath();
       ctx.arc(pointerPos.x, pointerPos.y, 85 + Math.sin(now * 0.025) * 18, 0, Math.PI * 2);
       ctx.stroke();
     }
 
-    // パーティクル（ドル札含む）
+    // ベクタードル札＆スパークパーティクル
     for (let i = particles.length - 1; i >= 0; i--) {
       const p = particles[i];
       p.x += p.vx * dt;
       p.y += p.vy * dt;
+      p.rot += p.vrot * dt;
       p.life -= dt;
       if (p.life <= 0) { particles.splice(i, 1); continue; }
+      ctx.save();
       ctx.globalAlpha = Math.min(1, p.life * 2);
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot);
       if (p.isBill) {
-        ctx.font = "16px sans-serif";
-        ctx.fillText("💵", p.x, p.y);
+        ctx.fillStyle = "#22c55e";
+        ctx.strokeStyle = "#bbf7d0";
+        ctx.lineWidth = 1;
+        ctx.fillRect(-8, -4, 16, 8);
+        ctx.strokeRect(-8, -4, 16, 8);
       } else {
         ctx.fillStyle = p.color;
         ctx.beginPath();
-        ctx.arc(p.x, p.y, 4, 0, Math.PI * 2);
+        ctx.arc(0, 0, 4, 0, Math.PI * 2);
         ctx.fill();
       }
+      ctx.restore();
     }
-    ctx.globalAlpha = 1;
 
     // フローティングテキスト
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
     for (let i = floatingTexts.length - 1; i >= 0; i--) {
       const ft = floatingTexts[i];
       ft.y -= 44 * dt;
@@ -932,13 +1359,19 @@
     }
     ctx.globalAlpha = 1;
 
-    // 硬直アラート
-    if (stunTimer > 0) {
-      ctx.fillStyle = "rgba(220, 38, 38, 0.28)";
+    // 硬直時のベクター警告バナー
+    if (stunTimer > 0 && gameState === "playing") {
+      ctx.fillStyle = "rgba(220, 38, 38, 0.32)";
       ctx.fillRect(0, 0, W, H);
-      ctx.fillStyle = "#fff";
-      ctx.font = "900 20px sans-serif";
-      ctx.fillText("🐀 NEZUMI BITE! 革グローブを買え！", W / 2, H / 2);
+      ctx.fillStyle = "#18181b";
+      ctx.strokeStyle = "#ef4444";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.roundRect(W / 2 - 135, H / 2 - 26, 270, 52, 12);
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#fde047";
+      ctx.font = "900 17px sans-serif";
+      ctx.fillText("素手NG! 軍手を買おう", W / 2, H / 2);
     }
 
     requestAnimationFrame(loop);
